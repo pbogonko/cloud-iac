@@ -139,3 +139,5 @@ resource "azurerm_linux_virtual_machine" "e-commerce-sales" {
   tags = var.tags
 }
 
+
+

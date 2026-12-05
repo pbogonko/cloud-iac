@@ -1,3 +1,9 @@
 *.tpl
 *.tfvars
 *.hcl
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+!aws/.terraform.lock.hcl
+!aws/state-bootstrap/.terraform.lock.hcl

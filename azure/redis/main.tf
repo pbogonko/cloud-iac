@@ -65,7 +65,7 @@ resource "azurerm_private_dns_zone" "redis_dns" {
 resource "azurerm_private_dns_zone_virtual_network_link" "redis_vnet_link" {
   name                  = "redis-vnet-link"
   virtual_network_id    = var.vnet_id
-  private_dns_zone_name = azurerm_private_dns_zone.redis_dns.name
   registration_enabled  = false
-  resource_group_name   = var.resource_group_name
+private_dns_zone_id = azurerm_private_dns_zone.redis_dns.id
+depends_on = [azurerm_private_dns_zone_virtual_network_link.redis_vnet_link]
 }

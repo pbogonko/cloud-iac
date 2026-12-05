@@ -28,10 +28,9 @@ resource "azurerm_private_dns_zone" "sales" {
 # Link the private DNS zone to the application VNet.
 resource "azurerm_private_dns_zone_virtual_network_link" "sales_link" {
   name                  = "sales-postgres-vnet-link"
-  private_dns_zone_name = azurerm_private_dns_zone.sales.name
   virtual_network_id    = var.vnet_id
   registration_enabled  = false
-  resource_group_name   = var.resource_group_name
+  private_dns_zone_id = azurerm_private_dns_zone.sales.id
 }
 
 resource "azurerm_postgresql_flexible_server" "sales_db" {

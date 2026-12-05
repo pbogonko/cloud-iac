@@ -60,8 +60,8 @@ resource "azurerm_key_vault" "acr_key_vault" {
   sku_name                   = "standard"
   purge_protection_enabled   = true
   soft_delete_retention_days = 90
-  enable_rbac_authorization  = true
-}
+  rbac_authorization_enabled = true
+ }
 
 resource "azurerm_key_vault_key" "acr_key" {
   name         = "acr-encryption-key"
@@ -95,6 +95,7 @@ resource "azurerm_container_registry" "ecommerce" {
     for_each = toset(var.replication_locations)
     content {
       location = georeplications.value
+      global_endpoint_routing_enabled = true
     }
   }
 
@@ -113,10 +114,9 @@ resource "azurerm_private_dns_zone" "acr" {
 
 resource "azurerm_private_dns_zone_virtual_network_link" "acr" {
   name                  = "acr-vnet-link"
-  resource_group_name   = var.resource_group_name
-  private_dns_zone_name = azurerm_private_dns_zone.acr.name
   virtual_network_id    = var.vnet_id
   registration_enabled  = false
+  private_dns_zone_id = azurerm_private_dns_zone.acr.id
 }
 
 # With public network access disabled, workloads reach ACR through this endpoint.
@@ -136,7 +136,9 @@ resource "azurerm_private_endpoint" "acr" {
   private_dns_zone_group {
     name                 = "acr-dns-zone-group"
     private_dns_zone_ids = [azurerm_private_dns_zone.acr.id]
+    
   }
+  depends_on = [azurerm_private_dns_zone_virtual_network_link.acr]
 }
 
 output "registry_id" {
