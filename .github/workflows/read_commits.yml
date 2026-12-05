@@ -1,0 +1,28 @@
+name: read_commits of target repo
+
+on:
+    workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+env:
+    REPOSITORY: ${{secrets.REPOSITORY}}
+
+jobs:
+    read-commit:
+        runs-on: ubuntu-latest
+        steps:
+            - name: read-repo
+              uses: actions/checkout@v4
+              with:
+                persists-credentials: false
+                repository: ${{secrets.REPOSITORY}}
+
+            - name: read-commits
+              run: |
+                  echo "sha=$(git -C rev-parse HEAD)" >> "$GITHUB_OUTPUT" &&
+                  cat $GITHUB_OUTPUT
+             
+

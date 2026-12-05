@@ -1,0 +1,23 @@
+backend_url = "http://internal-online-doctor-backend-743358083.eu-north-1.elb.amazonaws.com"
+database_endpoint = <sensitive>
+frontend_url = "http://online-doctor-frontend-880020421.eu-north-1.elb.amazonaws.com"
+redis_endpoint = "online-doctor-redis.bi7avb.0001.eun1.cache.amazonaws.com"
+~ $ curl -s -H "Authorization: $AWS_CONTAINER_AUTHORIZATION_TOKEN" $AWS_CONTAINER_CREDENTIALS_FULL_URI | jq -r '"export AWS_ACCESS_KEY_ID=\"" + .AccessKeyId + "\"\nexport AWS_SECRET_ACCESS_KEY=\"" + .SecretAccessKey + "\"\nexport AWS_SESSION_TOKEN=\"" + .Token + "\"\nexport AWS_REGION=\"eu-north-1\""'
+
+internal-online-doctor-backend-743358083.eu-north-1.elb.amazonaws.com
+online-doctor-frontend-880020421.eu-north-1.elb.amazonaws.com
+
+
+aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin 839553328835.dkr.ecr.eu-north-1.amazonaws.com
+docker push 839553328835.dkr.ecr.eu-north-1.amazonaws.com/online-doctor-backend:v2.0
+docker push 839553328835.dkr.ecr.eu-north-1.amazonaws.com/online-doctor-frontend:v2.0
+
+
+# Tag backend and frontend for ECR
+docker tag backend:v1.0 839553328835.dkr.ecr.eu-north-1.amazonaws.com/online-doctor-backend:v1.0
+docker tag online-doctor-frontend:v1.0 839553328835.dkr.ecr.eu-north-1.amazonaws.com/online-doctor-frontend:v1.0
+
+# Log in and push
+aws ecr get-login-password --region eu-north-1 | docker login --username AWS --password-stdin 839553328835.dkr.ecr.eu-north-1.amazonaws.com
+docker push 839553328835.dkr.ecr.eu-north-1.amazonaws.com/online-doctor-backend:v2.0
+docker push 839553328835.dkr.ecr.eu-north-1.amazonaws.com/online-doctor-frontend:v2.0

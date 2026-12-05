@@ -1,0 +1,13 @@
+repository:
+
+  type: string
+  required: true
+  description: "the project repository"
+
+branch:
+  type: string
+  required: true
+  description: "the branch on the repo that will trigger this workflow"
+
+
+    
