@@ -9,6 +9,7 @@ on:
 
 env:
   AWS_REGION: us-east-1 # oregon
+  AWS_IAM_ROLE: ${{ secrets.AWS_IAM_ROLE}}
 
 permissions:
   id-token: write
@@ -23,8 +24,8 @@ jobs:
 
       - name: Debug secret
         run: |
-         echo "AWS_IAM_ROLE_ARN: ${{ secrets.AWS_IAM_ROLE_ARN }}"
-         if [ -z "${{ secrets.AWS_IAM_ROLE_ARN }}" ]; then
+         echo "AWS_IAM_ROLE_ARN: ${{env.AWS_IAM_ROLE}}"
+         if [ -z "${{ env.AWS_IAM_ROLE}}" ]; then
          echo "SECRET IS EMPTY"
          else
           echo "SECRET HAS VALUE"
