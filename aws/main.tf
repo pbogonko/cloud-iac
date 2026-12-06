@@ -69,6 +69,15 @@ module "ecs" {
   tags                       = var.tags
 }
 
+module "oidc" {
+  source                = "./modules/oidc"
+  git_repository        = var.git_repository
+  branch                = var.branch
+  project_name          = var.project_name
+  state_bucket_name     = var.state_bucket_name
+  state_lock_table_name = var.state_lock_table_name
+}
+
 output "frontend_url" {
   description = "Public URL for the React frontend."
   value       = "http://${module.alb.frontend_dns_name}"
