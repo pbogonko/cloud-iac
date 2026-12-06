@@ -1,0 +1,38 @@
+name: OIDC configuration
+
+on:
+  push:
+    branches:
+      - feat/aws-iac
+#   pull_request:
+#     branches:
+#       - main
+  env:
+    AWS_REGION: us-east-1 #oregon 
+    AWS_IAM_ROLE_ARN: ${{secrets.AWS_IAM_ROLE_ARN}}
+  
+    ##needed for jwt creation 
+  permissions:
+    id-token: write
+    contents: read
+
+  jobs:
+    read-aws-resources:
+        runs-on: ubuntu-latest
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v3
+
+            - name: configure AWS credentials from OIDC
+              uses: aws-actions/configure-aws-credentials@v2
+              with:
+                audience: sts.amazonaws.com
+                role-to-assume: ${{secrets.AWS_IAM_ROLE_ARN}}
+                aws-region: ${{env.AWS_REGION}}
+
+            - name: get aws account id
+              id: get-account-id
+              run: |
+                ACCOUNT_ID= $(aws sts get-caller-identity)
+                echo "AWS_ACCOUNT_ID=$ACCOUNT_ID" >> $GITHUB_ENV
+                cat $GITHUB_ENV
