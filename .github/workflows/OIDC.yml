@@ -21,13 +21,13 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v3
 
-      -  name: Debug secret
-         run: |
-         
-          echo "Role ARN: ${{ secrets.AWS_IAM_ROLE }}">> "$GITHUB_ENV"
-          cat "$GITHUB_ENV"
-          
-          echo "the Length: ${#AWS_IAM_ROLE}"
+      - name: Debug secret
+        run: |
+         if [ -z "${{ secrets.AWS_IAM_ROLE_ARN }}" ]; then
+         echo "SECRET IS EMPTY"
+         else
+          echo "SECRET HAS VALUE"
+         fi
         
 
       - name: Configure AWS credentials from OIDC
