@@ -24,7 +24,7 @@ jobs:
       -  name: Debug secret
          run: |
           echo "Role ARN: ${{ secrets.AWS_IAM_ROLE }}"
-          echo "Length: ${#AWS_IAM_ROLE}"
+          echo "the Length: ${#AWS_IAM_ROLE}"
 
       - name: Configure AWS credentials from OIDC
         uses: aws-actions/configure-aws-credentials@v4
