@@ -23,12 +23,13 @@ jobs:
 
       - name: Debug secret
         run: |
+         echo "AWS_IAM_ROLE_ARN: ${{ secrets.AWS_IAM_ROLE_ARN }}"
          if [ -z "${{ secrets.AWS_IAM_ROLE_ARN }}" ]; then
          echo "SECRET IS EMPTY"
          else
           echo "SECRET HAS VALUE"
          fi
-        
+        #ROLE ADDED
 
       - name: Configure AWS credentials from OIDC
         uses: aws-actions/configure-aws-credentials@v4
