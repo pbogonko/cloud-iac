@@ -1,0 +1,50 @@
+name: OIDC configuration
+
+on:
+  push:
+    branches: [main, feat/aws-iac]
+  # pull_request:
+  #   branches:
+  #     - main
+
+env:
+  AWS_REGION: us-east-1 # oregon
+  AWS_IAM_ROLE: ${{ secrets.AWS_IAM_ROLE}}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  read-aws-resources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Debug secret
+        run: |
+         echo "AWS_IAM_ROLE_ARN: ${{env.AWS_IAM_ROLE}}"
+         if [ -z "${{ env.AWS_IAM_ROLE}}" ]; then
+         echo "SECRET IS EMPTY"
+         else
+          echo "SECRET HAS VALUE"
+         fi
+        #ROLE ADDED
+
+      - name: Configure AWS credentials from OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_IAM_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+
+      
+
+
+      - name: Get AWS account ID
+        id: get-account-id
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          echo "AWS_ACCOUNT_ID=$ACCOUNT_ID" >> "$GITHUB_ENV"
+          cat "$GITHUB_ENV"
