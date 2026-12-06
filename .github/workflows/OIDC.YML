@@ -2,7 +2,9 @@ name: OIDC configuration
 
 on:
   push:
-    branches: [main, feat/aws-iac]
+    branches:
+    - main 
+    - feat/aws-iac
   # pull_request:
   #   branches:
   #     - main
