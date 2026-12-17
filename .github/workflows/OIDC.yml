@@ -1,0 +1,71 @@
+name: OIDC configuration
+
+on:
+  push:
+    branches: [main, feat/aws-iac]
+  # pull_request:
+  #   branches:
+  #     - main
+
+env:
+  AWS_REGION: us-east-1 # oregon
+  AWS_IAM_ROLE: ${{ secrets.AWS_IAM_ROLE}}
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  read-aws-resources:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v3
+
+      - name: Debug secret
+        run: |
+         echo "AWS_IAM_ROLE_ARN: ${{env.AWS_IAM_ROLE}}"
+         if [ -z "${{ env.AWS_IAM_ROLE}}" ]; then
+         echo "SECRET IS EMPTY"
+         else
+          echo "SECRET HAS VALUE"
+         fi
+        #ROLE ADDED
+
+      - name: Verify OIDC Token
+        run: |
+          if [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then
+            echo "ERROR: No OIDC token available"
+            echo "ACTIONS_ID_TOKEN_REQUEST_URL is empty"
+            exit 1
+          fi
+          echo "OIDC token URL is set"
+          echo "Token request: $ACTIONS_ID_TOKEN_REQUEST_URL"
+
+          TOKEN=$(curl -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" 2>/dev/null)
+
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
+            echo "ERROR: Failed to fetch OIDC token"
+            exit 1
+          fi
+
+          echo "SUCCESS: OIDC token fetched"
+          echo "Token starts with: ${TOKEN:0:20}..."
+
+      - name: Configure AWS credentials from OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.AWS_IAM_ROLE }}
+          aws-region: ${{ env.AWS_REGION }}
+      
+
+      
+
+
+      - name: Get AWS account ID
+        id: get-account-id
+        run: |
+          ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)
+          echo "AWS_ACCOUNT_ID=$ACCOUNT_ID" >> "$GITHUB_ENV"
+          cat "$GITHUB_ENV"
