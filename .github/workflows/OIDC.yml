@@ -32,6 +32,27 @@ jobs:
          fi
         #ROLE ADDED
 
+      - name: Verify OIDC Token
+        run: |
+          if [ -z "$ACTIONS_ID_TOKEN_REQUEST_URL" ]; then
+            echo "ERROR: No OIDC token available"
+            echo "ACTIONS_ID_TOKEN_REQUEST_URL is empty"
+            exit 1
+          fi
+          echo "OIDC token URL is set"
+          echo "Token request: $ACTIONS_ID_TOKEN_REQUEST_URL"
+
+          TOKEN=$(curl -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+            "${ACTIONS_ID_TOKEN_REQUEST_URL}&audience=sts.amazonaws.com" 2>/dev/null)
+
+          if [ -z "$TOKEN" ] || [ "$TOKEN" = "null" ]; then
+            echo "ERROR: Failed to fetch OIDC token"
+            exit 1
+          fi
+
+          echo "SUCCESS: OIDC token fetched"
+          echo "Token starts with: ${TOKEN:0:20}..."
+
       - name: Configure AWS credentials from OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
